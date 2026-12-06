@@ -45,6 +45,10 @@ async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
         reply_markup=inline_keyboard
     )
 
+async def time_command(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    """Команда /time — работает в личке и в группах"""
+    await send_time(update, context, update.effective_chat.id)
+
 async def button_callback(update: Update, context: ContextTypes.DEFAULT_TYPE):
     query = update.callback_query
     await query.answer()  # убираем "часики" на кнопке
@@ -63,6 +67,7 @@ def main():
     
     app = Application.builder().token(TOKEN).build()
     app.add_handler(CommandHandler("start", start))
+    app.add_handler(CommandHandler("time", time_command))
     app.add_handler(CallbackQueryHandler(button_callback))
     app.run_polling()
 
