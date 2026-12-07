@@ -2,8 +2,8 @@ import os
 import asyncio
 from datetime import datetime
 import pytz
-from telegram import Update, InlineKeyboardMarkup, InlineKeyboardButton
-from telegram.ext import Application, CommandHandler, CallbackQueryHandler, ContextTypes
+from telegram import Update, InlineKeyboardMarkup, InlineKeyboardButton, InlineQueryResultArticle, InputTextMessageContent
+from telegram.ext import Application, CommandHandler, CallbackQueryHandler, InlineQueryHandler, ContextTypes
 from dotenv import load_dotenv
 
 load_dotenv()
@@ -49,6 +49,23 @@ async def time_command(update: Update, context: ContextTypes.DEFAULT_TYPE):
     """Команда /time — работает в личке и в группах"""
     await send_time(update, context, update.effective_chat.id)
 
+async def inline_time(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    """Inline-режим: @бот время — выдаёт время прямо в чате"""
+    query = update.inline_query.query.lower()
+    if "время" not in query and query != "":
+        return
+    now_msk = datetime.now(MSK).strftime("%H:%M:%S")
+    now_vn = datetime.now(NHA_TRANG).strftime("%H:%M:%S")
+    text = f"🇷🇺 Москва (МСК): {now_msk}\n🇻🇳 Нячанг: {now_vn}"
+    result = InlineQueryResultArticle(
+        id="time",
+        title="Время (МСК и Нячанг)",
+        input_message_content=InputTextMessageContent(message_text=text),
+        description=f"МСК: {now_msk} | Нячанг: {now_vn}",
+        thumb_url="https://cdn-icons-png.flaticon.com/512/1055/1055652.png",
+    )
+    await update.inline_query.answer([result], cache_time=1)
+
 async def button_callback(update: Update, context: ContextTypes.DEFAULT_TYPE):
     query = update.callback_query
     await query.answer()  # убираем "часики" на кнопке
@@ -69,6 +86,7 @@ def main():
     app.add_handler(CommandHandler("start", start))
     app.add_handler(CommandHandler("time", time_command))
     app.add_handler(CallbackQueryHandler(button_callback))
+    app.add_handler(InlineQueryHandler(inline_time))
     app.run_polling()
 
 if __name__ == "__main__":
