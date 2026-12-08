@@ -51,8 +51,8 @@ async def time_command(update: Update, context: ContextTypes.DEFAULT_TYPE):
 
 async def inline_time(update: Update, context: ContextTypes.DEFAULT_TYPE):
     """Inline-режим: @бот время — выдаёт время прямо в чате"""
-    query = update.inline_query.query.lower()
-    if "время" not in query and query != "":
+    query = (update.inline_query.query or "").lower()
+    if "время" not in query:
         return
     now_msk = datetime.now(MSK).strftime("%H:%M:%S")
     now_vn = datetime.now(NHA_TRANG).strftime("%H:%M:%S")
@@ -62,7 +62,6 @@ async def inline_time(update: Update, context: ContextTypes.DEFAULT_TYPE):
         title="Время (МСК и Нячанг)",
         input_message_content=InputTextMessageContent(message_text=text),
         description=f"МСК: {now_msk} | Нячанг: {now_vn}",
-        thumb_url="https://cdn-icons-png.flaticon.com/512/1055/1055652.png",
     )
     await update.inline_query.answer([result], cache_time=1)
 
