@@ -52,7 +52,7 @@ async def time_command(update: Update, context: ContextTypes.DEFAULT_TYPE):
 async def inline_time(update: Update, context: ContextTypes.DEFAULT_TYPE):
     """Inline-режим: @бот время — выдаёт время прямо в чате"""
     query = (update.inline_query.query or "").lower()
-    if "время" not in query:
+    if query and "время" not in query:
         return
     now_msk = datetime.now(MSK).strftime("%H:%M:%S")
     now_vn = datetime.now(NHA_TRANG).strftime("%H:%M:%S")
